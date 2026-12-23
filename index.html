@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Believer Clothing Store</title>
+<meta name="claude:search" content="Online clothing store for the BELIEVER brand. The home page is a runway: five looks stand in one line, the front one large and the ones behind smaller and blurred; drag or wait to bring the next look forward, while a shop column beside it lists the pieces in the front look. Hover zooms the clothes to 250%. Light editorial fashion look with large serif titles, followed by the collection grid, bag and checkout with cash on delivery or bank transfer.">
+<meta name="description" content="BELIEVER clothing. Built on belief. Order online, pay cash on delivery or by bank transfer, delivered island-wide.">
+<link rel="icon" href="assets/mark.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,500;1,6..96,500;1,6..96,600&family=Cinzel:wght@700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<style>
+/* VOICE  occasion: a fashion label's runway, quiet and editorial
+   IDEA   a show line-up: looks standing in a row, the front one in focus
+   PICTURE the runway itself, five cut-out looks in perspective with the shop column beside it
+   COLOUR warm paper white, ink black, pure white cards, one deep green for good news
+   TYPE   Bodoni Moda (titles) + Barlow (text), Cinzel only for the BELIEVER wordmark
+   LAYOUT laptop: runway left, shop column right, full first screen; phone: title, runway, cards in a row */
+:root{color-scheme:light;--bg:#f3f1ec;--panel:#ffffff;--panel2:#ebe7df;--line:#dcd6cb;--ink:#141414;--mute:#6d675e;--good:#1d6b45;--bad:#b3392c}
+body{background:var(--bg);color:var(--ink)}
+h2{font:italic 500 clamp(34px,4.6vw,54px)/1.04 "Bodoni Moda",Georgia,serif;letter-spacing:-.02em}
+.btn{background:var(--ink);color:#fff;border-radius:999px;box-shadow:none}
+.btn:hover{filter:none;background:#333}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--ink)}
+.btn.ghost:hover{background:var(--ink);color:#fff}
+input,select,textarea{background:#fff}
+.demo{background:#141414;color:#f3f1ec}
+.toast{background:var(--ink);color:#fff}
+</style>
+</head>
+<body>
+<div class="demo" id="demoBar" hidden>Demo mode: sample prices, orders saved only in this browser. <a href="admin.html">Open admin panel</a></div>
+
+<style>
+nav{position:sticky;top:10px;z-index:30;display:flex;justify-content:center;padding:0 12px;margin-top:10px;pointer-events:none}
+.pill{pointer-events:auto;display:flex;align-items:center;gap:22px;background:rgba(255,255,255,.86);backdrop-filter:blur(12px);border:1px solid var(--line);border-radius:999px;padding:6px 6px 6px 16px;box-shadow:0 8px 30px rgba(0,0,0,.06);max-width:100%}
+.brand{display:flex;align-items:center;gap:8px;text-decoration:none}
+.brand img{width:22px;height:30px;object-fit:cover;border-radius:3px}
+.brand span{font:700 17px Cinzel,Georgia,serif;letter-spacing:.02em}
+.links{display:flex;gap:20px}
+.links a{text-decoration:none;color:var(--mute);font-weight:500;font-size:15px}
+.links a:hover{color:var(--ink)}
+.bagbtn{min-height:42px;padding:0 16px;border-radius:999px;border:0;background:var(--ink);color:#fff;font:600 15px Barlow,sans-serif;cursor:pointer;display:flex;gap:8px;align-items:center}
+.bagbtn b{background:#fff;color:var(--ink);border-radius:999px;min-width:22px;height:22px;display:grid;place-items:center;font-size:12px;padding:0 6px}
+.bagbtn.bump b{animation:bump .4s}
+@keyframes bump{50%{transform:scale(1.35)}}
+@media(max-width:700px){.links{display:none}.pill{gap:12px;width:100%;justify-content:space-between}}
+</style>
+<nav><div class="pill">
+  <a class="brand" href="#runway" aria-label="BELIEVER home"><img src="assets/mark.jpg" alt=""><span>BELIEVER</span></a>
+  <div class="links"><a href="#shop">Shop</a><a href="#story">Story</a><a href="#how">How to order</a><a href="#faq">Help</a></div>
+  <button class="bagbtn" id="openBag" aria-label="Open shopping bag">Bag <b id="bagCount">0</b></button>
+</div></nav>
+
+<style>
+.rw{padding:14px max(3vw,14px) 0;margin-top:-56px;padding-top:70px}
+.rwg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,310px);gap:16px;height:clamp(560px,calc(100svh - 104px),860px);max-width:1500px;margin:0 auto}
+.stage{position:relative;border-radius:18px;overflow:hidden;touch-action:pan-y;cursor:grab;user-select:none;background:radial-gradient(70% 60% at 62% 42%,#fbfaf7,#e9e5dd 80%)}
+.stage.drag{cursor:grabbing}
+.stage:focus-visible{outline:3px solid var(--ink);outline-offset:-3px}
+.floor{position:absolute;left:0;right:0;bottom:0;height:22%;background:linear-gradient(180deg,#e4dfd5,#ddd7cb)}
+.floor::before{content:"";position:absolute;left:0;right:0;top:0;height:1px;background:linear-gradient(90deg,transparent,#0000001f 30%,#0000001f 70%,transparent)}
+.fig{position:absolute;left:var(--x);bottom:calc(9% + var(--y));height:calc(80% * var(--h) * var(--sc));transform:translateX(-50%);z-index:var(--z);opacity:var(--op);filter:blur(var(--bl));transition:left .9s cubic-bezier(.22,.8,.2,1),bottom .9s cubic-bezier(.22,.8,.2,1),height .9s cubic-bezier(.22,.8,.2,1),opacity .7s,filter .7s;pointer-events:none}
+.fig img{height:100%;width:auto;display:block;-webkit-user-drag:none}
+.fig::after{content:"";position:absolute;left:12%;right:12%;bottom:-2%;height:5%;border-radius:50%;background:radial-gradient(closest-side,#0000002e,transparent);z-index:-1}
+.stage.drag .fig{transition:none}
+.fig.front{pointer-events:auto}
+.intro{position:absolute;top:clamp(18px,3vw,36px);left:clamp(18px,3vw,40px);z-index:30;max-width:min(380px,40%);display:grid;gap:10px;pointer-events:none}
+.intro .k{font-size:14px;font-weight:600;color:var(--mute)}
+.intro h1{font:500 clamp(40px,5vw,72px)/.98 "Bodoni Moda",Georgia,serif;letter-spacing:-.03em}
+.intro h1 i{font-style:italic}
+.intro p{margin:0;color:var(--mute);max-width:32ch}
+.lk{position:absolute;left:clamp(18px,3vw,40px);bottom:clamp(16px,2.4vw,30px);z-index:30;display:grid;gap:6px;max-width:46%}
+.lk .no{font-size:14px;font-weight:600;color:var(--mute)}
+.lk em{font:italic 500 clamp(26px,2.8vw,40px)/1 "Bodoni Moda",Georgia,serif}
+.lk p{margin:0;color:var(--mute);font-size:15px}
+.ctl{position:absolute;right:clamp(14px,2vw,26px);bottom:clamp(16px,2.4vw,30px);z-index:30;display:flex;align-items:center;gap:12px}
+.dots{display:flex;gap:6px}
+.dots button{width:34px;height:30px;background:none;border:0;padding:0;cursor:pointer;display:grid;align-items:center}
+.dots button i{display:block;height:2px;background:#00000026;position:relative;overflow:hidden}
+.dots button i::after{content:"";position:absolute;inset:0;background:var(--ink);transform:scaleX(0);transform-origin:left}
+.dots button[aria-current=true] i::after{animation:prog var(--rwdur,5.5s) linear forwards}
+.rw.paused .dots button[aria-current=true] i::after{animation-play-state:paused}
+@keyframes prog{to{transform:scaleX(1)}}
+.ctl .ar{width:44px;height:44px;border-radius:50%;border:1.5px solid var(--ink);background:#ffffffb3;color:var(--ink);font-size:17px;cursor:pointer}
+.ctl .ar:hover{background:var(--ink);color:#fff}
+.hint{position:absolute;right:clamp(14px,2vw,26px);top:clamp(18px,3vw,36px);z-index:30;font-size:14px;color:var(--mute);font-weight:500}
+.lens{position:absolute;width:180px;height:180px;border-radius:50%;border:2px solid #fff;box-shadow:0 12px 34px rgba(0,0,0,.25);pointer-events:none;z-index:40;background-repeat:no-repeat;background-color:#f4f1ea;display:none;transform:translate(-50%,-50%)}
+.col{display:flex;flex-direction:column;gap:10px;min-height:0}
+.col h3{font:italic 500 24px "Bodoni Moda",Georgia,serif;padding:6px 4px 0}
+#rwItems{display:grid;gap:10px;grid-auto-rows:minmax(0,1fr);flex:1;min-height:0}
+.it{position:relative;display:grid;grid-template-rows:minmax(0,1fr) auto;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px;color:var(--ink);text-align:left;cursor:pointer;font:inherit;min-height:0;animation:fin .55s both}
+.it:hover{border-color:var(--ink)}
+.it .ph{position:relative;min-height:0;overflow:hidden;border-radius:8px;background:#f7f6f3}
+.it .ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;mix-blend-mode:multiply}
+.it .tx{display:grid;padding:8px 34px 2px 4px}
+.it .tx b{font-weight:600;font-size:15px;line-height:1.25}
+.it .tx .price{font-size:15px}
+.it .plus{position:absolute;right:12px;bottom:12px;width:30px;height:30px;border-radius:50%;border:1.5px solid var(--ink);display:grid;place-items:center;font-size:18px;line-height:1}
+.it:hover .plus{background:var(--ink);color:#fff}
+@keyframes fin{from{opacity:0;transform:translateY(10px)}}
+.colf{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:grid;gap:10px}
+.colf div{display:flex;justify-content:space-between;gap:10px;font-weight:600}
+@media(max-width:900px){
+ .rw{margin-top:0;padding-top:14px}
+ .rwg{grid-template-columns:minmax(0,1fr);height:auto}
+ .stage{height:min(150vw,700px)}
+ .intro{max-width:none;right:18px}
+ .intro h1{font-size:clamp(36px,10vw,54px)}
+ .intro p{font-size:15px}
+ .fig{height:calc(60% * var(--h) * var(--sc))}
+ .lk{max-width:58%;background:#f3f1ecd9;padding:10px 12px;border-radius:12px;backdrop-filter:blur(6px)}
+ .lk em{font-size:24px}
+ .lk p{display:none}
+ .dots{display:none}
+ .hint{display:none}
+ #rwItems{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;grid-auto-rows:auto;padding-bottom:4px}
+ .it{flex:0 0 min(62vw,240px);height:250px;scroll-snap-align:start}
+}
+</style>
+<header class="rw" id="runway">
+  <div class="rwg">
+      <div class="stage" id="stage" tabindex="0" aria-roledescription="carousel" aria-label="Runway looks. Use left and right arrow keys to change the look.">
+      <div class="intro">
+        <span class="k">BELIEVER · New drop</span>
+        <h1>Built on <i>belief.</i></h1>
+        <p>Five looks on the line. Pay cash when it arrives, delivered island-wide.</p>
+      </div>
+        <div class="floor"></div>
+        <span class="hint" id="rwHint">Drag to walk the line · hover to zoom</span>
+        <div id="figs"></div>
+        <div class="lens" id="rwLens" aria-hidden="true"></div>
+        <div class="lk" aria-live="polite"><span class="no" id="rwNo">Look 01 / 05</span><em id="rwTitle"></em><p id="rwLine"></p></div>
+        <div class="ctl"><div class="dots" id="rwDots"></div><button class="ar" id="rwPrev" aria-label="Previous look">←</button><button class="ar" id="rwNext" aria-label="Next look">→</button></div>
+      </div>
+    <aside class="col" aria-label="Shop the front look">
+      <h3>Shop the look</h3>
+      <div id="rwItems"></div>
+      <div class="colf"><div><span>This look</span><span class="price" id="rwTot"></span></div><button class="btn" id="rwShopBtn" data-pid="">Shop this look</button></div>
+    </aside>
+  </div>
+</header>
+
+<style>
+.trust{border-block:1px solid var(--line);margin-top:20px}
+.trust .wrap{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 24px;padding:18px max(4vw,16px);max-width:1500px}
+.trust div{font-size:15px}
+.trust b{display:block;font-weight:600}
+.trust span{color:var(--mute);font-size:14px}
+@media(max-width:900px){.trust .wrap{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<section class="trust"><div class="wrap">
+  <div><b>Cash on delivery</b><span>Pay when it arrives</span></div>
+  <div><b>Island-wide delivery</b><span id="trustFee">Delivered to your door</span></div>
+  <div><b>Bank transfer</b><span>Upload your slip online</span></div>
+  <div><b>We call to confirm</b><span>A real person checks every order</span></div>
+</div></section>
+
+<style>
+.head{display:flex;align-items:end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:28px}
+.head p{margin:8px 0 0;color:var(--mute)}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{min-height:44px;padding:0 18px;border-radius:999px;border:1.5px solid var(--line);background:none;color:var(--ink);font:500 15px Barlow,sans-serif;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:36px 20px}
+.card{display:flex;flex-direction:column;cursor:pointer;background:none;border:0;padding:0;color:inherit;text-align:left;font:inherit}
+.pic{position:relative;aspect-ratio:4/5;border-radius:12px;overflow:hidden;background:#ebe8e1}
+.pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity .45s,transform .6s}
+.pic img.alt{opacity:0}
+.card:hover .pic img.alt{opacity:1}
+.card:hover .pic img{transform:scale(1.03)}
+.tag{position:absolute;top:10px;left:10px;z-index:2;background:#fff;color:var(--ink);font-size:13px;font-weight:600;padding:4px 10px;border-radius:999px}
+.tag.sale{background:var(--ink);color:#fff}
+.tag.out{background:#ffffffe6;color:var(--mute)}
+.qa{position:absolute;left:10px;right:10px;bottom:10px;z-index:2;min-height:44px;border-radius:999px;background:#fffffff0;color:var(--ink);font-weight:600;display:grid;place-items:center;opacity:0;transform:translateY(8px);transition:.3s}
+.card:hover .qa,.card:focus-visible .qa{opacity:1;transform:none}
+.card h3{font-size:17px;font-weight:600;margin-top:12px;letter-spacing:0}
+.card .meta{display:flex;justify-content:space-between;gap:8px;margin-top:4px;align-items:center;flex-wrap:wrap}
+.dots2,.card .dots{display:flex;gap:5px}
+.card .dots i{width:14px;height:14px;border-radius:50%;border:1px solid #0000002a}
+.skel{aspect-ratio:4/5;border-radius:12px;background:linear-gradient(90deg,#ebe8e1,#f5f3ee,#ebe8e1);background-size:200% 100%;animation:sk 1.2s infinite}
+@keyframes sk{to{background-position:-200% 0}}
+.state{grid-column:1/-1;padding:48px 16px;text-align:center;color:var(--mute);border:1px dashed var(--line);border-radius:12px}
+@media(hover:none){.qa{opacity:1;transform:none;min-height:38px;font-size:14px}}
+</style>
+<section class="band" id="shop"><div class="wrap" style="max-width:1500px">
+  <div class="head"><div><h2>The collection</h2><p>Pick your colour and size. Pay when it arrives.</p></div><div class="chips" id="chips"></div></div>
+  <div class="grid" id="grid" aria-live="polite"></div>
+</div></section>
+
+<style>
+.story{position:relative;min-height:clamp(440px,60vw,720px);display:flex;align-items:flex-end;color:#fff;overflow:hidden;margin:0 max(3vw,14px);border-radius:18px}
+.story img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.story::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.05) 30%,rgba(0,0,0,.6))}
+.story div{position:relative;z-index:1;padding:clamp(24px,4vw,56px);display:grid;gap:12px;max-width:640px}
+.story h2{font-size:clamp(44px,7vw,96px);color:#fff}
+.story p{margin:0;font-size:17px;color:#ffffffdd;max-width:46ch}
+</style>
+<section class="story" id="story">
+  <img src="assets/products/miracle-tee-2.jpg" alt="Create Miracles tees in five colours" loading="lazy">
+  <div><h2>Made to be <i>worn.</i></h2><p>BELIEVER is for people who back themselves. Clean cuts, loud prints and a mark that stands for showing up every day.</p><a class="btn" href="#shop" style="background:#fff;color:#141414;justify-self:start">Shop the collection</a></div>
+</section>
+
+<style>
+.looks{display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:14px}
+.mood{position:relative;border-radius:14px;overflow:hidden;min-height:clamp(320px,38vw,500px);display:flex;align-items:flex-end;text-decoration:none;color:#fff;background:#ebe8e1}
+.mood img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 20%;transition:transform .6s}
+.mood:hover img{transform:scale(1.04)}
+.mood::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 50%,rgba(0,0,0,.6))}
+.mood div{position:relative;z-index:1;padding:clamp(16px,2.4vw,28px)}
+.mood h3{font:italic 500 clamp(28px,3vw,40px)/1.05 "Bodoni Moda",Georgia,serif}
+.mood span{display:inline-block;margin-top:8px;font-weight:600;border-bottom:1.5px solid #fff}
+@media(max-width:820px){.looks{grid-template-columns:1fr 1fr}.mood:first-child{grid-column:1/-1}}
+@media(max-width:520px){.looks{grid-template-columns:minmax(0,1fr)}.mood{min-height:360px}}
+</style>
+<section class="band"><div class="wrap" style="max-width:1500px">
+  <div class="head"><h2>Three edits, <i>one mark.</i></h2></div>
+  <div class="looks">
+    <a class="mood" href="#shop" data-go="T-shirts"><img src="assets/products/miracle-tee-1.jpg" alt="Create Miracles oversized tees" loading="lazy"><div><h3>Graphic tees</h3><span>Shop T-shirts</span></div></a>
+    <a class="mood" href="#shop" data-go="Sets"><img src="assets/products/hoodie-set-side.jpg" alt="Two-tone hoodie set" loading="lazy"><div><h3>Street sets</h3><span>Shop sets</span></div></a>
+    <a class="mood" href="#shop" data-go="Dresses"><img src="assets/products/laceback-dress-yellow.jpg" alt="Yellow lace-back midi dress" loading="lazy"><div><h3>Dresses</h3><span>Shop dresses</span></div></a>
+  </div>
+</div></section>
+
+<style>
+.how{background:#141414;color:#f3f1ec}
+.how h2{color:#fff}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.step{border-top:1px solid #ffffff33;padding-top:20px}
+.step em{font:italic 500 54px/1 "Bodoni Moda",Georgia,serif;display:block;margin-bottom:10px;color:#fff}
+.step b{display:block;font-size:18px}
+.step p{margin:6px 0 0;color:#f3f1ecb3}
+@media(max-width:760px){.steps{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band how" id="how"><div class="wrap">
+  <div class="head"><h2>Ordering takes <i>a minute.</i></h2></div>
+  <div class="steps">
+    <div class="step"><em>i.</em><b>Pick your piece</b><p>Choose the colour and size, then add it to your bag.</p></div>
+    <div class="step"><em>ii.</em><b>Check out</b><p>Just your name, phone and address. No account needed.</p></div>
+    <div class="step"><em>iii.</em><b>We call, then deliver</b><p>We confirm by phone and ship it. Pay cash at the door, or by bank transfer.</p></div>
+  </div>
+</div></section>
+
+<style>
+.faq{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(24px,5vw,72px)}
+.faq details{border-bottom:1px solid var(--line)}
+.faq summary{list-style:none;cursor:pointer;padding:18px 36px 18px 0;font-weight:600;font-size:17px;position:relative}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";position:absolute;right:4px;top:14px;font-size:24px;color:var(--mute);transition:transform .2s}
+.faq details[open] summary::after{transform:rotate(45deg)}
+.faq details p{margin:0 0 18px;color:var(--mute);max-width:60ch}
+.about-mark{display:flex;gap:16px;align-items:center;margin-top:22px}
+.about-mark img{width:56px;height:78px;object-fit:cover;border-radius:6px}
+@media(max-width:760px){.faq{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" id="faq"><div class="wrap faq">
+  <div>
+    <h2>Questions before <i>you order?</i></h2>
+    <div class="about-mark"><img src="assets/mark.jpg" alt="BELIEVER emblem"><a class="btn ghost" id="waAsk" href="#contact">Ask us anything</a></div>
+  </div>
+  <div>
+    <details open><summary>Can I pay when the order arrives?</summary><p>Yes. Choose “Cash on delivery” at checkout and pay the courier when your parcel arrives.</p></details>
+    <details><summary>How much is delivery?</summary><p id="faqFee">The delivery fee is shown in your bag before you order.</p></details>
+    <details><summary>How do I pay by bank transfer?</summary><p>Choose “Bank transfer” at checkout. You’ll see our bank details and your order number. After you transfer, upload a photo of the slip right there, or later using “Upload a bank slip” at the bottom of this page.</p></details>
+    <details><summary>Do I need an account?</summary><p>No. You only need your name, phone number and delivery address.</p></details>
+    <details><summary>How will I know my order is confirmed?</summary><p>You get an order number on screen straight away, and we call the phone number you gave to confirm before we ship.</p></details>
+  </div>
+</div></section>
+
+<style>
+footer{border-top:1px solid var(--line)}
+footer .wrap{display:grid;grid-template-columns:minmax(0,1.3fr) repeat(2,minmax(0,1fr));gap:28px}
+footer h4{margin:0 0 10px;font-size:16px}
+footer ul{list-style:none;padding:0;margin:0;display:grid;gap:6px;color:var(--mute)}
+footer a{text-decoration:none}
+footer a:hover{color:var(--ink)}
+.fname{font:700 40px/1 Cinzel,Georgia,serif}
+.copy{max-width:1240px;margin:32px auto 0;padding-top:18px;border-top:1px solid var(--line);color:var(--mute);font-size:14px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+@media(max-width:700px){footer .wrap{grid-template-columns:minmax(0,1fr)}}
+.wa{position:fixed;right:18px;bottom:18px;z-index:35;width:58px;height:58px;border-radius:50%;background:#25d366;display:grid;place-items:center;box-shadow:0 10px 24px rgba(0,0,0,.2)}
+.wa svg{width:30px;height:30px}
+</style>
+<footer class="band" id="contact">
+  <div class="wrap">
+    <div><div class="fname">BELIEVER</div><p class="mute" style="margin:10px 0 0">Built on belief.</p></div>
+    <div><h4>Shop</h4><ul><li><a href="#shop">All products</a></li><li><a href="#how">How to order</a></li><li><a href="#faq">Delivery &amp; payment</a></li><li><a href="#" id="trackLink">Upload a bank slip</a></li></ul></div>
+    <div><h4>Contact</h4><ul id="contactList"><li>Contact details coming soon.</li></ul></div>
+  </div>
+  <div class="copy"><span>© <span id="yr"></span> BELIEVER</span><span>Prices in Sri Lankan rupees</span></div>
+</footer>
+<a class="wa" id="waFloat" hidden target="_blank" rel="noopener" aria-label="Chat with us on WhatsApp"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#fff" d="M16 3a13 13 0 0 0-11.2 19.6L3 29l6.6-1.7A13 13 0 1 0 16 3zm0 23.6c-2 0-3.9-.5-5.6-1.5l-.4-.2-3.9 1 1-3.8-.3-.4A10.6 10.6 0 1 1 16 26.6zm5.8-7.9c-.3-.2-1.9-.9-2.2-1s-.5-.2-.7.2-.8 1-1 1.2-.4.2-.7.1a8.7 8.7 0 0 1-4.3-3.8c-.3-.6.3-.5.9-1.7.1-.2 0-.4 0-.5l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6c-.2 0-.6.1-.9.4s-1.2 1.1-1.2 2.7 1.2 3.2 1.4 3.4 2.4 3.6 5.7 5c2.1.9 2.9 1 4 .8.6-.1 1.9-.8 2.2-1.5s.3-1.4.2-1.5-.2-.2-.5-.4z"/></svg></a>
+
+<style>
+.scrim{position:fixed;inset:0;background:rgba(20,20,20,.45);opacity:0;pointer-events:none;transition:opacity .25s;z-index:40}
+.scrim.on{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;right:0;height:100%;width:min(440px,100%);background:var(--bg);z-index:50;transform:translateX(100%);transition:transform .3s;display:flex;flex-direction:column;border-left:1px solid var(--line)}
+.drawer.on{transform:none}
+.dh{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 20px;border-bottom:1px solid var(--line)}
+.dh h3{font:italic 500 28px "Bodoni Moda",Georgia,serif}
+.x{flex:none;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:#fff;color:var(--ink);font-size:22px;cursor:pointer}
+.freebar{padding:12px 20px;border-bottom:1px solid var(--line);font-size:15px}
+.freebar .tr{height:6px;border-radius:9px;background:var(--panel2);margin-top:8px;overflow:hidden}
+.freebar .tr i{display:block;height:100%;background:var(--good);border-radius:9px;transition:width .4s}
+.dbody{flex:1;overflow:auto;padding:8px 20px}
+.line{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.line img{width:64px;height:80px;object-fit:cover;border-radius:6px;background:#ebe8e1}
+.line b{display:block;font-weight:600}
+.qty{display:flex;align-items:center;gap:8px;margin-top:4px}
+.qty button{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer;font-size:16px}
+.ups{padding:14px 0}
+.ups h4{margin:0 0 10px;font-size:15px}
+.ups .row{display:flex;gap:10px;overflow-x:auto;padding-bottom:4px}
+.ups button{flex:0 0 120px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:6px;color:var(--ink);text-align:left;cursor:pointer;font:14px Barlow,sans-serif}
+.ups img{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:6px;background:#ebe8e1;margin-bottom:6px}
+.dfoot{padding:16px 20px;border-top:1px solid var(--line);display:grid;gap:10px}
+.sum{display:flex;justify-content:space-between;gap:12px}
+.modal{position:fixed;inset:0;z-index:60;display:none;place-items:center;padding:16px}
+.modal.on{display:grid}
+.mbox{position:relative;background:var(--bg);border:1px solid var(--line);border-radius:16px;width:min(1000px,100%);max-height:calc(100dvh - 32px);overflow:auto}
+.mbox .x{position:absolute;top:12px;right:12px;z-index:3}
+.pd{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}
+.galw{position:relative}
+.gal{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;background:#ebe8e1;aspect-ratio:4/5;scrollbar-width:none}
+.gal img{flex:0 0 100%;width:100%;height:100%;object-fit:cover;scroll-snap-align:start}
+.thumbs{display:flex;gap:8px;padding:10px;flex-wrap:wrap}
+.thumbs button{width:56px;height:70px;padding:0;border:2px solid transparent;border-radius:6px;overflow:hidden;background:#ebe8e1;cursor:pointer}
+.thumbs button[aria-current=true]{border-color:var(--ink)}
+.thumbs img{width:100%;height:100%;object-fit:cover}
+.pinfo{padding:clamp(20px,3vw,36px);display:flex;flex-direction:column;gap:14px}
+.pinfo h3{font:italic 500 clamp(30px,3.4vw,42px)/1.04 "Bodoni Moda",Georgia,serif;padding-right:40px}
+.pinfo .price{font-size:22px}
+.sizes{display:flex;gap:8px;flex-wrap:wrap}
+.sz{min-width:52px;min-height:46px;border-radius:999px;border:1.5px solid var(--line);background:#fff;color:var(--ink);font:600 15px Barlow,sans-serif;cursor:pointer;padding:0 14px}
+.sz[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.perks{display:grid;gap:6px;font-size:15px;color:var(--mute);border-top:1px solid var(--line);padding-top:14px}
+.perks span::before{content:"✓ ";color:var(--good);font-weight:700}
+.desc{color:var(--mute);white-space:pre-line;margin:0}
+.rel{border-top:1px solid var(--line);padding:18px clamp(16px,3vw,28px) 22px}
+.rel h4{margin:0 0 12px;font:italic 500 24px "Bodoni Moda",Georgia,serif}
+.rel .row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.rel button{background:none;border:0;padding:0;color:var(--ink);text-align:left;cursor:pointer;font:14px Barlow,sans-serif}
+.rel img{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:8px;background:#ebe8e1;margin-bottom:6px}
+.stick{position:sticky;bottom:0;background:var(--bg);padding-top:10px;margin-top:-4px}
+@media(max-width:720px){.pd{grid-template-columns:minmax(0,1fr)}.rel .row{grid-template-columns:repeat(2,minmax(0,1fr))}.stick{padding-bottom:10px;border-top:1px solid var(--line)}}
+.co{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}
+.co form,.co aside{padding:clamp(20px,3vw,32px)}
+.co aside{background:#fff;border-left:1px solid var(--line)}
+.co h3{font:italic 500 32px "Bodoni Moda",Georgia,serif;margin-bottom:18px;padding-right:40px}
+.pay{display:grid;gap:10px;margin-bottom:16px}
+.pay label{display:flex;gap:12px;align-items:flex-start;border:1.5px solid var(--line);border-radius:10px;padding:14px;cursor:pointer;font-weight:400;margin:0;background:#fff}
+.pay label:has(input:checked){border-color:var(--ink)}
+.pay input{width:20px;min-height:20px;height:20px;margin-top:2px;flex:none;accent-color:#141414}
+.pay b{display:block}
+.mini{display:flex;justify-content:space-between;gap:10px;font-size:15px;padding:6px 0}
+@media(max-width:760px){.co{grid-template-columns:minmax(0,1fr)}.co aside{border-left:0;border-top:1px solid var(--line);order:-1}}
+.done{padding:clamp(24px,4vw,44px);text-align:center;display:grid;gap:14px;justify-items:center}
+.done .no{font:italic 500 clamp(36px,5vw,50px) "Bodoni Moda",Georgia,serif;color:var(--ink)}
+.bank{background:#fff;border:1px solid var(--line);border-radius:10px;padding:16px;text-align:left;width:min(440px,100%)}
+.bank div{display:flex;justify-content:space-between;gap:12px;padding:4px 0}
+.bank span:last-child{font-weight:600;text-align:right}
+</style>
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="bag" aria-label="Shopping bag">
+  <div class="dh"><h3>Your bag</h3><button class="x" data-close aria-label="Close bag">×</button></div>
+  <div class="freebar" id="freebar" hidden><span id="freeTxt"></span><div class="tr"><i id="freeFill"></i></div></div>
+  <div class="dbody"><div id="bagItems"></div><div class="ups" id="ups"></div></div>
+  <div class="dfoot">
+    <div class="sum"><span>Subtotal</span><span class="price" id="bagSub">Rs 0</span></div>
+    <span class="mute small" id="bagNote"></span>
+    <button class="btn" id="toCheckout">Checkout</button>
+  </div>
+</aside>
+
+<div class="modal" id="pModal" role="dialog" aria-modal="true" aria-label="Product details"><div class="mbox" id="pBox"></div></div>
+
+<div class="modal" id="cModal" role="dialog" aria-modal="true" aria-label="Checkout"><div class="mbox">
+  <button class="x" data-close aria-label="Close checkout">×</button>
+  <div class="co" id="coView">
+    <form id="coForm" novalidate>
+      <h3>Checkout</h3>
+      <div class="row2">
+        <div class="field"><label for="cName">Full name</label><input id="cName" autocomplete="name" required></div>
+        <div class="field"><label for="cPhone">Phone number</label><input id="cPhone" type="tel" autocomplete="tel" placeholder="07X XXX XXXX" required></div>
+      </div>
+      <div class="field"><label for="cEmail">Email (optional)</label><input id="cEmail" type="email" autocomplete="email"></div>
+      <div class="field"><label for="cAddr">Delivery address</label><input id="cAddr" autocomplete="street-address" required></div>
+      <div class="row2">
+        <div class="field"><label for="cCity">City</label><input id="cCity" autocomplete="address-level2" required></div>
+        <div class="field"><label for="cNote">Note (optional)</label><input id="cNote" placeholder="Landmark, delivery time…"></div>
+      </div>
+      <label>Payment</label>
+      <div class="pay">
+        <label><input type="radio" name="pay" value="cod" checked><span><b>Cash on delivery</b><span class="mute small">Pay the courier when your order arrives.</span></span></label>
+        <label><input type="radio" name="pay" value="bank"><span><b>Bank transfer</b><span class="mute small">You’ll get our bank details and can upload the slip.</span></span></label>
+      </div>
+      <button class="btn" style="width:100%" id="placeBtn" type="submit">Place order</button>
+      <p class="err" id="coErr" role="alert"></p>
+    </form>
+    <aside><h3 style="font-size:24px">Order summary</h3><div id="coLines"></div>
+      <div style="border-top:1px solid var(--line);margin-top:10px;padding-top:10px">
+        <div class="mini"><span>Subtotal</span><span class="price" id="coSub"></span></div>
+        <div class="mini"><span>Delivery</span><span class="price" id="coFee"></span></div>
+        <div class="mini" style="font-size:18px;font-weight:700"><span>Total</span><span class="price" id="coTot"></span></div>
+      </div></aside>
+  </div>
+  <div class="done" id="doneView" hidden></div>
+</div></div>
+
+<div class="modal" id="sModal" role="dialog" aria-modal="true" aria-label="Upload bank slip"><div class="mbox" style="width:min(480px,100%)">
+  <button class="x" data-close aria-label="Close">×</button>
+  <form id="slipForm" style="padding:28px" novalidate>
+    <h3 style="font:italic 600 28px 'Bodoni Moda',Georgia,serif;margin-bottom:16px;padding-right:40px">Upload bank slip</h3>
+    <div class="field"><label for="sNo">Order number</label><input id="sNo" placeholder="BLV-1001"></div>
+    <div class="field"><label for="sPhone">Phone number used for the order</label><input id="sPhone" type="tel"></div>
+    <div class="field"><label for="sFile">Slip photo</label><input id="sFile" type="file" accept="image/*"></div>
+    <button class="btn" style="width:100%" type="submit" id="sBtn">Upload slip</button>
+    <p class="err" id="sMsg" role="status"></p>
+  </form>
+</div></div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="js/sample-products.js"></script>
+<script src="js/runway.js"></script>
+<script src="js/api.js"></script>
+<script src="js/store.js"></script>
+</body>
+</html>
